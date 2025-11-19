@@ -1,0 +1,2 @@
+ksqldb-cli : docker exec -it ksqldb-cli ksql http://ksqldb-server:8088
+exécuter le fichier ksqldb : Get-Content weather_features.ksql | docker exec -i ksqldb-cli ksql http://ksqldb-server:8088

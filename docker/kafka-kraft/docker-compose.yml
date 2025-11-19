@@ -1,0 +1,90 @@
+
+services:
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: kafka
+    ports: 
+      - "9092:9092"
+      - "29092:29092"
+    environment: 
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_NODE_ID: 1
+      KAFKA_CLUSTER_ID: "gp3r4Q5GQLixlwz9GaBFpw"
+      CLUSTER_ID: "gp3r4Q5GQLixlwz9GaBFpw"
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093,INTERNAL://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,INTERNAL://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 2
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+      KAFKA_LOG_DIRS: /var/lib/kafka/data 
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes: 
+        - kafka-data:/var/lib/kafka/data
+
+  kafka2:
+    image: confluentinc/cp-kafka:7.6.1
+    container_name: kafka2
+    ports:
+      - "9094:9094"      # externe broker 2
+      - "29094:29094"    # interne broker 2
+    environment:
+      KAFKA_PROCESS_ROLES: broker                
+      KAFKA_NODE_ID: 2                           
+      KAFKA_CLUSTER_ID: "gp3r4Q5GQLixlwz9GaBFpw" 
+      CLUSTER_ID: "gp3r4Q5GQLixlwz9GaBFpw"
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9094,INTERNAL://0.0.0.0:29094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9094,INTERNAL://kafka2:29094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 2
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes:
+      - kafka2-data:/var/lib/kafka/data
+
+
+  kafka-ui: 
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    ports: 
+      - "8080:8080"
+    environment: 
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_SCHEMAREGISTRY: http://schema-registry:8081
+
+  ksqldb-server:
+    image: confluentinc/cp-ksqldb-server:7.7.0
+    container_name: ksqldb-server
+    depends_on:
+      - kafka
+      - kafka2
+    ports:
+      - "8088:8088"
+    environment:
+      KSQL_CONFIG_DIR: "/etc/ksqldb"
+      KSQL_BOOTSTRAP_SERVERS: "kafka:29092,kafka2:29094" #adresse su cluster kafka vu depuis le conteneur ksqlDB
+      KSQL_KSQL_SERVICE_ID: "ksql_weather_service" # Identifiant logique du service ksqlDB (n'importe quelle string)
+      KSQL_KSQL_STREAMS_AUTO_OFFSET_RESET: "earliest"
+      KSQL_LISTENERS: "http://0.0.0.0:8088"
+
+  ksqldb-cli:
+    image: confluentinc/cp-ksqldb-cli:7.7.0
+    container_name: ksqldb-cli
+    depends_on:
+      - ksqldb-server
+    entrypoint: /bin/sh
+    tty: true    
+
+volumes: 
+  kafka-data:
+  kafka2-data:
+      
+    

@@ -1,0 +1,6 @@
+l'exécution de scripts est désactivée sur ce système: 
+1- ouvrir powershell en mode administrateur 
+2- exécuter cette commande :Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+
+
+

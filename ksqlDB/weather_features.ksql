@@ -1,0 +1,34 @@
+CREATE STREAM WEATHER_CLEAN(
+    source VARCHAR,
+    lat DOUBLE,
+    lon DOUBLE,
+    elevation DOUBLE,
+    ts BIGINT,
+    temperature DOUBLE,
+    humidity INT,
+    wind_speed DOUBLE,
+    wind_direction INT,
+    weather_code INT,
+    is_day INT
+)WITH(
+    KAFKA_TOPIC ='data.cleaned.stream',
+    VALUE_Format = 'JSON'
+);
+
+CREATE TABLE WEATHER_FEATURES_HOURLY
+WITH (
+    KAFKA_TOPIC = 'data.features.hourly',
+    VALUE_FORMAT = 'JSON',
+    KEY_FORMAT = 'JSON'
+) AS 
+SELECT 
+lat , 
+lon,
+WINDOWSTART AS window_start_ts,
+WINDOWEND AS window_end_ts,
+AVG(temperature) AS temp_avg_1h, 
+MAX(temperature) AS temp_max_1h,
+MIN(temperature) AS temp_min_1h
+FROM WEATHER_CLEAN
+WINDOW TUMBLING (SIZE 1 HOUR)
+GROUP BY lat,lon;

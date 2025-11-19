@@ -1,0 +1,7 @@
+confluent_kafka
+attrs fastavro typing-extensions
+certifi
+httpx
+cachetools
+authlib
+requests
