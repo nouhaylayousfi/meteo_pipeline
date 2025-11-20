@@ -73,7 +73,7 @@ class BaseConnector:
                 r = requests.get(url, params = params , timeout= timeout)
                 r.raise_for_status()
                 return r.json()
-            except requests.RequestExceptiona as e: 
+            except requests.RequestException as e: 
                 if tries >=5:
                     log.error("HTTP error after %d tries : %s", tries , e)
                     raise
@@ -91,11 +91,19 @@ class BaseConnector:
             "payload": payload,
         }
 
+        # Construire la clé Kafka
+        if partition_key is None:
+            # Construire la clé automatiquement à partir des champs du payload
+            lat = payload.get("latitude")
+            lon = payload.get("longitude")
+            partition_key = f"{lat},{lon}"
+       
+
         serialized_value = json.dumps(value , separators=(",", ":"))
 
         self.producer.produce(
         topic=self.raw_topic,
-        key=None,
+        key=partition_key,
         value=serialized_value,
         on_delivery=lambda err, msg: log.error("Delivery failed: %s", err) if err else None,
         )

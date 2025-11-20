@@ -8,4 +8,4 @@ docker exec -it kafka kafka-topics --bootstrap-server $BROKER --create --topic d
 docker exec -it kafka kafka-topics --bootstrap-server $BROKER --create --topic data.features.stream --partitions 6 --replication-factor 2
 docker exec -it kafka kafka-topics --bootstrap-server $BROKER --create --topic data.predictions.stream --partitions 6 --replication-factor 2
 echo "liste des topics "
-docker exec -it kafka kafka-topics --bootstrap-server $BROKER --list
+docker exec -it kafka kafka-topics --bootstrap-server $BROKER --list 

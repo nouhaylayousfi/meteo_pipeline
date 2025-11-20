@@ -59,7 +59,7 @@ class WeatherNormalizer :
 
         # Météo actuelle (bloc current_weather)
         cw = payload.get("current_weather", {}) or {}
-        temprature = cw.get("temperature")
+        temperature = cw.get("temperature")
         wind_speed = cw.get("windspeed")
         wind_direction = cw.get("winddirection")
         weather_code = cw.get("weathercode")
@@ -86,7 +86,7 @@ class WeatherNormalizer :
                 "lon": lon,
                 "elevation": elevation,
                 "ts": event_ts,                 # timestamp en ms
-                "temprature": temprature,      # °C
+                "temperature": temperature,      # °C
                 "humidity": humidity,           # %
                 "wind_speed": wind_speed,       # km/h
                 "wind_direction": wind_direction,  # degrés

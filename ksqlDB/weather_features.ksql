@@ -1,4 +1,4 @@
-CREATE STREAM WEATHER_CLEAN(
+CREATE STREAM IF NOT EXISTS WEATHER_CLEAN(
     source VARCHAR,
     lat DOUBLE,
     lon DOUBLE,
@@ -12,23 +12,34 @@ CREATE STREAM WEATHER_CLEAN(
     is_day INT
 )WITH(
     KAFKA_TOPIC ='data.cleaned.stream',
-    VALUE_Format = 'JSON'
+    VALUE_Format = 'JSON',
+    TIMESTAMP = 'ts'
 );
 
-CREATE TABLE WEATHER_FEATURES_HOURLY
+CREATE TABLE WEATHER_FEATURES_5MIN
 WITH (
-    KAFKA_TOPIC = 'data.features.hourly',
+    KAFKA_TOPIC = 'data.features.stream',
     VALUE_FORMAT = 'JSON',
     KEY_FORMAT = 'JSON'
 ) AS 
 SELECT 
-lat , 
-lon,
-WINDOWSTART AS window_start_ts,
-WINDOWEND AS window_end_ts,
-AVG(temperature) AS temp_avg_1h, 
-MAX(temperature) AS temp_max_1h,
-MIN(temperature) AS temp_min_1h
+  lat, 
+  lon,
+  WINDOWSTART AS window_start_ts,
+  WINDOWEND AS window_end_ts,
+
+  AVG(temperature) AS temp_avg_5MIN, 
+  MAX(temperature) AS temp_max_5MIN,
+  MIN(temperature) AS temp_min_5MIN,
+
+  AVG(humidity) AS humidity_avg_5MIN,
+  MAX(humidity) AS humidity_max_5MIN,
+  MIN(humidity) AS humidity_min_5MIN,
+
+  AVG(wind_speed) AS wind_speed_avg_5MIN,
+  MAX(wind_speed) AS wind_speed_max_5MIN
+
 FROM WEATHER_CLEAN
-WINDOW TUMBLING (SIZE 1 HOUR)
-GROUP BY lat,lon;
+WINDOW TUMBLING (SIZE 5 MINUTES)
+GROUP BY lat, lon
+EMIT FINAL;
